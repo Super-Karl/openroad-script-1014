@@ -35,12 +35,14 @@ void Leo::run(int prune_factor)
   double layers_total_ms = 0.0;
   int processed_layers = 0;
   if (block != nullptr) {
-    constexpr std::array<const char*, 6> layers{
-        "M2", "M3", "M4", "M5", "M6", "M7"};
-    for (const char* name : layers) {
-      auto* layer = block->getTech()->findLayer(name);
-      if (layer == nullptr || layer->getRoutingLevel() == 0
-          || layer->getWidth() == 0
+    auto* tech = block->getTech();
+    for (int level = 2; level <= tech->getRoutingLayerCount(); ++level) {
+      auto* layer = tech->findRoutingLayer(level);
+      if (layer == nullptr) {
+        continue;
+      }
+      const auto name = layer->getName();
+      if (layer->getWidth() == 0
           || (layer->getDirection() != odb::dbTechLayerDir::HORIZONTAL
               && layer->getDirection() != odb::dbTechLayerDir::VERTICAL)) {
         logger_->report(

@@ -162,10 +162,14 @@ void DelGpu::run(bool gui,
   std::vector<LayerNodes> graphs;
   size_t total_nodes = 0, total_arcs = 0;
   int processed = 0;
-  for (const char* name : {"M2", "M3", "M4", "M5", "M6", "M7"}) {
-    auto* layer = block->getTech()->findLayer(name);
-    if (layer == nullptr || layer->getRoutingLevel() == 0
-        || layer->getWidth() <= 0
+  auto* tech = block->getTech();
+  for (int level = 2; level <= tech->getRoutingLayerCount(); ++level) {
+    auto* layer = tech->findRoutingLayer(level);
+    if (layer == nullptr) {
+      continue;
+    }
+    const auto name = layer->getName();
+    if (layer->getWidth() <= 0
         || (layer->getDirection() != odb::dbTechLayerDir::HORIZONTAL
             && layer->getDirection() != odb::dbTechLayerDir::VERTICAL)) {
       logger_->report("DELGPU: skipping layer {} (missing or invalid)", name);
